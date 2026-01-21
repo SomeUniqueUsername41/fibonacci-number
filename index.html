@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fibonacci Number Proximity Comparer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 20px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    input[type="text"] {
+      width: calc(100% - 24px); /* Adjust width to fit container */
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Fibonacci Number Proximity Comparer</h2>
+    <label for="base-number">Enter a Number:</label>
+    <input type="text" id="base-number" placeholder="Enter a number">
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    // Generate Fibonacci numbers up to a limit
+    function generateFibonacci(limit) {
+      let fibs = [0, 1];
+      while (true) {
+        let nextFib = fibs[fibs.length - 1] + fibs[fibs.length - 2];
+        if (nextFib > limit) break;
+        fibs.push(nextFib);
+      }
+      return fibs;
+    }
+
+    // Find the closest Fibonacci numbers
+    function findClosestFibonacci(num) {
+      const fibs = generateFibonacci(1000000); // Arbitrary large limit to ensure coverage
+      let prevFib = 0;
+      let nextFib = 1;
+
+      for (let i = 0; i < fibs.length; i++) {
+        if (fibs[i] === num) return { isFibonacci: true, fibNum: num };
+        if (fibs[i] < num) prevFib = fibs[i];
+        if (fibs[i] > num) {
+          nextFib = fibs[i];
+          break;
+        }
+      }
+      return { isFibonacci: false, prevFib, nextFib };
+    }
+
+    function compareNumbers() {
+      var baseNumber = parseFloat(document.getElementById('base-number').value.replace(/,/g, ''));
+
+      if (isNaN(baseNumber)) {
+        document.getElementById('result').innerText = "Please enter a valid number.";
+        return;
+      }
+
+      const { isFibonacci, fibNum, prevFib, nextFib } = findClosestFibonacci(baseNumber);
+
+      if (isFibonacci) {
+        document.getElementById('result').innerText = numberWithCommas(baseNumber) + " is a Fibonacci number";
+        return;
+      }
+
+      var differenceToPrevious = Math.abs(baseNumber - prevFib);
+      var differenceToNext = Math.abs(nextFib - baseNumber);
+
+      if (differenceToPrevious === differenceToNext) {
+        document.getElementById('result').innerText = numberWithCommas(baseNumber) + " is right in between " + numberWithCommas(prevFib) + " and " + numberWithCommas(nextFib);
+      } else if (differenceToPrevious < differenceToNext) {
+        document.getElementById('result').innerText = numberWithCommas(baseNumber) + " is closer to " + numberWithCommas(prevFib) + " than to " + numberWithCommas(nextFib);
+      } else {
+        document.getElementById('result').innerText = numberWithCommas(baseNumber) + " is closer to " + numberWithCommas(nextFib) + " than to " + numberWithCommas(prevFib);
+      }
+    }
+
+    // Format number with commas
+    function numberWithCommas(x) {
+      return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    // Debounce function to limit the rate of function execution
+    function debounce(func, wait) {
+      let timeout;
+      return function (...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+      };
+    }
+
+    // Automatically compare numbers when they are changed, with debounce
+    document.getElementById('base-number').addEventListener('input', debounce(compareNumbers, 300));
+  </script>
+</body>
+</html>
